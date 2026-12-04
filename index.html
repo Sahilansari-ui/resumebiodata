@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RebResume — Free Zero-Watermark Indian Resume &amp; Marriage Biodata Maker</title>
+  <meta name="description" content="Create clean, professional Indian Fresher Resumes and Marriage Biodata PDFs in 2 minutes. 100% free, zero watermark, no login, works privately in your browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .font-serif-royal { font-family: 'Playfair Display', Georgia, serif; }
+    .a4-sheet {
+      width: 794px;
+      min-height: 1123px;
+      background: #ffffff;
+      color: #1e293b;
+      transform-origin: top left;
+      box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+    .input-field {
+      width: 100%;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+      color: #0f172a;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input-field:focus {
+      outline: none;
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+    .label-txt {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    .royal-border {
+      border: 6px double #b45309;
+      background: linear-gradient(180deg, #fffdf7 0%, #fffbeb 100%);
+    }
+    .rose-border {
+      border: 5px solid #e11d48;
+      background: linear-gradient(180deg, #ffffff 0%, #fff1f2 100%);
+    }
+    .teal-border {
+      border: 4px solid #0d9488;
+      background: #ffffff;
+    }
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      body { background: #fff !important; margin: 0; padding: 0; }
+      body * { visibility: hidden; }
+      #a4Sheet, #a4Sheet * { visibility: visible; }
+      #a4Sheet {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 210mm !important;
+        min-height: 297mm !important;
+        transform: none !important;
+        box-shadow: none !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- In-App Browser Tip -->
+  <div id="inAppNotice" class="hidden bg-amber-50 border-b border-amber-200 text-amber-800 text-xs px-4 py-2 text-center font-medium">
+    Tip: Agar PDF download ya photo select mein dikkat aaye, toh upar <b>3 dots (⋮)</b> dabakar <b>"Open in Chrome"</b> mein kholein.
+  </div>
+
+  <!-- Clean Light Header -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-500 text-white font-extrabold text-lg flex items-center justify-center shadow-md shadow-indigo-200">R</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-lg text-slate-900 tracking-tight">Reb<span class="text-indigo-600">Resume</span></h1>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">ZERO WATERMARK</span>
+          </div>
+          <p class="text-[11px] text-slate-500">Free Indian Resume &amp; Marriage Biodata Builder • By Reb ToolBox</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-semibold">
+          🔒 100% Private • Browser Only
+        </span>
+        <a href="https://sahilansari-ui.github.io/sarkariphotoresizer/" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold border border-emerald-200 transition">Photo Resizer</a>
+        <a href="https://sahilansari-ui.github.io/notepress/" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold border border-indigo-200 transition">NotePress PDF</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Mode Switcher Strip -->
+  <div class="bg-gradient-to-r from-indigo-50 via-white to-rose-50 border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex p-1 bg-white rounded-2xl border border-slate-200 shadow-sm w-full sm:w-auto">
+        <button id="tabResume" type="button" onclick="switchMode('resume')"
+          class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-bold transition bg-indigo-600 text-white shadow-sm">
+          💼 Job Resume / CV
+        </button>
+        <button id="tabBiodata" type="button" onclick="switchMode('biodata')"
+          class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900">
+          💍 Shaadi Biodata
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2 text-xs text-slate-600">
+        <span class="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-medium">✅ No Login</span>
+        <span class="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-medium">✅ 100% Free PDF</span>
+        <span class="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-medium">✅ Mobile Ready</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+
+    <!-- Left Editor Panel -->
+    <section class="lg:col-span-5 space-y-4">
+
+      <!-- Template Picker + Photo Card -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">1. Choose Style &amp; Photo</h2>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="loadSampleData()" class="text-[11px] px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold transition">Load Sample</button>
+            <button type="button" onclick="clearCurrentForm()" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 font-semibold transition">Clear</button>
+          </div>
+        </div>
+
+        <!-- Template Buttons -->
+        <div id="resumeTemplates" class="grid grid-cols-3 gap-2">
+          <button type="button" data-tpl="classic" onclick="setTemplate('classic')" class="tpl-btn-res p-2.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/60 text-center">
+            <div class="h-2 w-full rounded bg-indigo-600 mb-1.5"></div>
+            <span class="text-xs font-bold text-slate-800 block">Classic Blue</span>
+          </button>
+          <button type="button" data-tpl="modern" onclick="setTemplate('modern')" class="tpl-btn-res p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-emerald-400 text-center">
+            <div class="h-2 w-full rounded bg-emerald-600 mb-1.5"></div>
+            <span class="text-xs font-bold text-slate-800 block">Modern Sidebar</span>
+          </button>
+          <button type="button" data-tpl="minimal" onclick="setTemplate('minimal')" class="tpl-btn-res p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-400 text-center">
+            <div class="h-2 w-full rounded bg-slate-800 mb-1.5"></div>
+            <span class="text-xs font-bold text-slate-800 block">Clean ATS</span>
+          </button>
+        </div>
+
+        <div id="biodataTemplates" class="hidden grid grid-cols-3 gap-2">
+          <button type="button" data-tpl="royal" onclick="setTemplate('royal')" class="tpl-btn-bio p-2.5 rounded-xl border-2 border-amber-600 bg-amber-50/70 text-center">
+            <div class="h-2 w-full rounded bg-amber-600 mb-1.5"></div>
+            <span class="text-xs font-bold text-slate-800 block">Royal Gold</span>
+          </button>
+          <button type="button" data-tpl="rose" onclick="setTemplate('rose')" class="tpl-btn-bio p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-rose-400 text-center">
+            <div class="h-2 w-full rounded bg-rose-600 mb-1.5"></div>
+            <span class="text-xs font-bold text-slate-800 block">Rose Elegant</span>
+          </button>
+          <button type="button" data-tpl="teal" onclick="setTemplate('teal')" class="tpl-btn-bio p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-teal-400 text-center">
+            <div class="h-2 w-full rounded bg-teal-600 mb-1.5"></div>
+            <span class="text-xs font-bold text-slate-800 block">Modern Teal</span>
+          </button>
+        </div>
+
+        <!-- Optional Passport Photo (Mobile Safe Overlay Input) -->
+        <div class="flex items-center gap-3 pt-1">
+          <div class="relative flex-1 flex items-center gap-3 border-2 border-dashed border-slate-300 hover:border-indigo-500 rounded-xl px-3.5 py-2.5 bg-slate-50 cursor-pointer overflow-hidden transition">
+            <input id="photoInput" type="file" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
+            <div id="photoThumb" class="w-10 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-lg overflow-hidden shrink-0">📷</div>
+            <div class="pointer-events-none">
+              <p id="photoStatus" class="text-xs font-bold text-slate-700">Add Passport Photo (Optional)</p>
+              <p class="text-[11px] text-slate-500">Stays 100% on your phone/PC</p>
+            </div>
+          </div>
+          <button id="removePhotoBtn" type="button" onclick="removePhoto()" class="hidden px-3 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold">Remove</button>
+        </div>
+      </div>
+
+      <!-- RESUME FORM -->
+      <div id="resumeForm" class="space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm space-y-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">2. Personal &amp; Contact Details</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="label-txt">Full Name</label>
+              <input id="r_name" type="text" class="input-field" placeholder="e.g. Rahul Sharma" />
+            </div>
+            <div>
+              <label class="label-txt">Target Job Title / Role</label>
+              <input id="r_role" type="text" class="input-field" placeholder="e.g. Data Entry &amp; Office Executive" />
+            </div>
+            <div>
+              <label class="label-txt">Mobile Number</label>
+              <input id="r_phone" type="text" class="input-field" placeholder="+91 98765 43210" />
+            </div>
+            <div>
+              <label class="label-txt">Email Address</label>
+              <input id="r_email" type="email" class="input-field" placeholder="rahul.sharma@email.com" />
+            </div>
+          </div>
+          <div>
+            <label class="label-txt">City &amp; State / Address</label>
+            <input id="r_address" type="text" class="input-field" placeholder="Dehradun, Uttarakhand" />
+          </div>
+          <div>
+            <label class="label-txt">Career Objective</label>
+            <textarea id="r_summary" rows="2" class="input-field" placeholder="Brief 2-line career objective..."></textarea>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">3. Education &amp; Skills</h2>
+            <span class="text-[11px] text-slate-400">One item per line</span>
+          </div>
+          <div>
+            <label class="label-txt">Education (Format: Course | Board/College | Year &amp; %)</label>
+            <textarea id="r_education" rows="3" class="input-field" placeholder="12th Pass (Commerce) | CBSE Board | 2022 - 78%"></textarea>
+          </div>
+          <div>
+            <label class="label-txt">Work Experience / Internships (Leave blank if Fresher)</label>
+            <textarea id="r_experience" rows="3" class="input-field" placeholder="Office Assistant | ABC Enterprises | 2023 - Present | Handled Excel billing &amp; entries"></textarea>
+          </div>
+          <div>
+            <label class="label-txt">Key Skills (Comma separated)</label>
+            <input id="r_skills" type="text" class="input-field" placeholder="MS Excel, Data Entry, Tally Prime, English &amp; Hindi Typing" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="label-txt">Date of Birth</label>
+              <input id="r_dob" type="text" class="input-field" placeholder="15 Aug 2001" />
+            </div>
+            <div>
+              <label class="label-txt">Languages Known</label>
+              <input id="r_lang" type="text" class="input-field" placeholder="Hindi, English" />
+            </div>
+            <div>
+              <label class="label-txt">Father's Name</label>
+              <input id="r_father" type="text" class="input-field" placeholder="Mr. Rajesh Sharma" />
+            </div>
+            <div>
+              <label class="label-txt">Marital Status</label>
+              <input id="r_marital" type="text" class="input-field" placeholder="Unmarried" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MARRIAGE BIODATA FORM -->
+      <div id="biodataForm" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm space-y-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-700">2. Personal Details (Shaadi Biodata)</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label class="label-txt">Top Auspicious Heading</label>
+              <select id="b_heading" class="input-field">
+                <option value="MARRIAGE BIODATA">MARRIAGE BIODATA (Universal Clean)</option>
+                <option value="|| SHREE GANESHAYA NAMAH ||">|| SHREE GANESHAYA NAMAH ||</option>
+                <option value="BISMILLAH-IR-RAHMAN-IR-RAHIM">BISMILLAH-IR-RAHMAN-IR-RAHIM</option>
+                <option value="IK ONKAR SATNAM">IK ONKAR SATNAM</option>
+                <option value="">No Top Heading</option>
+              </select>
+            </div>
+            <div>
+              <label class="label-txt">Full Name</label>
+              <input id="b_name" type="text" class="input-field" placeholder="e.g. Aman Verma" />
+            </div>
+            <div>
+              <label class="label-txt">Date of Birth &amp; Age</label>
+              <input id="b_dob" type="text" class="input-field" placeholder="12 March 1999 (27 Years)" />
+            </div>
+            <div>
+              <label class="label-txt">Birth Time &amp; Place (Optional)</label>
+              <input id="b_birthplace" type="text" class="input-field" placeholder="07:30 AM, Dehradun" />
+            </div>
+            <div>
+              <label class="label-txt">Height</label>
+              <input id="b_height" type="text" class="input-field" placeholder="5 ft 10 in" />
+            </div>
+            <div>
+              <label class="label-txt">Religion / Caste (Optional)</label>
+              <input id="b_religion" type="text" class="input-field" placeholder="Hindu / General" />
+            </div>
+            <div>
+              <label class="label-txt">Complexion / Manglik (Optional)</label>
+              <input id="b_complexion" type="text" class="input-field" placeholder="Fair / Non-Manglik" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="label-txt">Education / Qualification</label>
+              <input id="b_edu" type="text" class="input-field" placeholder="B.Tech (Computer Science) / Diploma" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="label-txt">Occupation / Job &amp; Package</label>
+              <input id="b_job" type="text" class="input-field" placeholder="Software Engineer in Noida / Own Business" />
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm space-y-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-700">3. Family &amp; Contact Details</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="label-txt">Father's Name &amp; Occupation</label>
+              <input id="b_father" type="text" class="input-field" placeholder="Mr. Suresh Verma (Govt. Service)" />
+            </div>
+            <div>
+              <label class="label-txt">Mother's Name &amp; Occupation</label>
+              <input id="b_mother" type="text" class="input-field" placeholder="Mrs. Sunita Verma (Homemaker)" />
+            </div>
+            <div>
+              <label class="label-txt">Brothers</label>
+              <input id="b_brothers" type="text" class="input-field" placeholder="1 Younger Brother (Studying)" />
+            </div>
+            <div>
+              <label class="label-txt">Sisters</label>
+              <input id="b_sisters" type="text" class="input-field" placeholder="1 Elder Sister (Married)" />
+            </div>
+            <div>
+              <label class="label-txt">Contact Number (Parents / Self)</label>
+              <input id="b_phone" type="text" class="input-field" placeholder="+91 98765 43210" />
+            </div>
+            <div>
+              <label class="label-txt">Native Place / Hometown</label>
+              <input id="b_native" type="text" class="input-field" placeholder="Pantnagar, Uttarakhand" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="label-txt">Current Residence Address</label>
+              <input id="b_address" type="text" class="input-field" placeholder="Dehradun, Uttarakhand" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Download Action Card -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm space-y-2.5 sticky bottom-3 z-30">
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="downloadPdfBtn" type="button" onclick="downloadPdf()"
+            class="py-3 px-4 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-1.5">
+            ⬇️ Download PDF
+          </button>
+          <button type="button" onclick="window.print()"
+            class="py-3 px-4 rounded-xl font-bold text-sm bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition flex items-center justify-center gap-1.5">
+            🖨️ Print / HD PDF
+          </button>
+        </div>
+        <p id="downloadMsg" class="text-[11px] text-center text-slate-500">Zero watermark • Instant A4 download • Nothing saved on server</p>
+      </div>
+    </section>
+
+    <!-- Right Live A4 Preview Panel -->
+    <section class="lg:col-span-7 flex flex-col">
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm flex-1 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+          <div>
+            <h2 class="font-bold text-sm text-slate-900">Live A4 Print Preview</h2>
+            <p class="text-xs text-slate-500">Har change turant live dikhega — jaisa dikh raha hai waisa hi PDF niklega</p>
+          </div>
+          <span id="previewBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+            A4 Size • Ready
+          </span>
+        </div>
+
+        <div id="previewStage" class="w-full overflow-hidden rounded-xl bg-slate-100/90 border border-slate-200/80 p-3 sm:p-5 flex justify-center items-start">
+          <div id="sheetScaleWrap" class="relative overflow-hidden">
+            <div id="a4Sheet" class="a4-sheet"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Adsterra Native Banner Slot -->
+  <section class="max-w-7xl w-full mx-auto px-4 pb-6">
+    <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 text-center shadow-sm">
+      <p class="text-[10px] uppercase tracking-widest text-slate-400 mb-2">Sponsored</p>
+      <div class="min-h-[90px] flex items-center justify-center overflow-hidden">
+        <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/92cb693e2ae158b574c618b404f75177"></script>
+        <div id="container-92cb693e2ae158b574c618b404f75177"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reb ToolBox Cross-Promo & Telegram Strip -->
+  <section class="max-w-7xl w-full mx-auto px-4 pb-8">
+    <div class="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-5 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg shadow-indigo-100">
+      <div>
+        <h3 class="font-extrabold text-base">More 100% Free Tools by Reb ToolBox</h3>
+        <p class="text-xs text-indigo-100 mt-1">Resize Sarkari Form photos to exact 20KB/50KB or turn dark coaching PDFs into white printable books.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="https://t.me/rebtoolbox_in" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-white text-indigo-700 font-bold text-xs hover:bg-indigo-50 transition">Join Telegram Channel</a>
+        <a href="https://sahilansari-ui.github.io/sarkariphotoresizer/" class="px-4 py-2 rounded-xl bg-indigo-500/40 border border-white/30 text-white font-bold text-xs hover:bg-indigo-500/60 transition">Photo Resizer</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Clean Legal & Privacy Footer -->
+  <footer class="bg-white border-t border-slate-200 py-6 px-4 text-center text-xs text-slate-500 space-y-2">
+    <p class="font-bold text-slate-700">RebResume • Part of Reb ToolBox Free Student &amp; Job Utility Network</p>
+    <p class="max-w-3xl mx-auto text-[11px] text-slate-500 leading-relaxed">
+      🔒 <b>100% Private &amp; Legal Disclaimer:</b> All resume and personal marriage biodata details are formatted strictly inside your device browser. Zero personal data or photos are ever uploaded, stored, or shared on any server. Closing this tab clears all data automatically. Note: The Marriage Biodata tool creates personal matrimonial introduction sheets only — it is NOT a government marriage certificate or legal identity document.
+    </p>
+  </footer>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+
+    if (/Pinterest|Instagram|FBAN|FBAV|Telegram|wv\)/i.test(navigator.userAgent || '')) {
+      el('inAppNotice').classList.remove('hidden');
+    }
+
+    let currentMode = 'resume';
+    let resumeTpl = 'classic';
+    let biodataTpl = 'royal';
+    let photoDataUrl = '';
+
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function loadSampleData() {
+      if (currentMode === 'resume') {
+        el('r_name').value = 'Rahul Sharma';
+        el('r_role').value = 'Office Executive & Data Entry Operator';
+        el('r_phone').value = '+91 98765 43210';
+        el('r_email').value = 'rahul.sharma@email.com';
+        el('r_address').value = 'Dehradun, Uttarakhand';
+        el('r_summary').value = 'Dedicated and detail-oriented fresher seeking an entry-level role where I can apply my computer, data entry, and communication skills to support daily business operations.';
+        el('r_education').value = '12th Pass (Commerce) | CBSE Board | 2022 - 78%\n10th Pass | CBSE Board | 2020 - 82%\nDiploma in Computer Applications (DCA) | 2023 - Grade A';
+        el('r_experience').value = 'Data Entry & Billing Assistant | Sharma Traders, Dehradun | 2024 - Present | Managed daily stock sheets, GST bills and customer records in MS Excel.';
+        el('r_skills').value = 'MS Excel, MS Word, Hindi & English Typing (35 WPM), Tally Basic, Email Handling, Time Management';
+        el('r_dob').value = '15 August 2002';
+        el('r_lang').value = 'Hindi, English';
+        el('r_father').value = 'Mr. Rajesh Sharma';
+        el('r_marital').value = 'Unmarried';
+      } else {
+        el('b_heading').value = '|| SHREE GANESHAYA NAMAH ||';
+        el('b_name').value = 'Aman Verma';
+        el('b_dob').value = '14 March 1999 (27 Years)';
+        el('b_birthplace').value = '07:45 AM, Dehradun (Uttarakhand)';
+        el('b_height').value = '5 ft 10 in';
+        el('b_religion').value = 'Hindu';
+        el('b_complexion').value = 'Fair / Non-Manglik';
+        el('b_edu').value = 'B.Tech in Mechanical Engineering (2021)';
+        el('b_job').value = 'Operations Executive at Leading Pharma Firm, Selaqui';
+        el('b_father').value = 'Mr. Suresh Verma (Government Employee)';
+        el('b_mother').value = 'Mrs. Sunita Verma (Homemaker)';
+        el('b_brothers').value = '1 Younger Brother (Pursuing Graduation)';
+        el('b_sisters').value = '1 Elder Sister (Married)';
+        el('b_phone').value = '+91 98765 43210';
+        el('b_native').value = 'Pantnagar, Udham Singh Nagar, Uttarakhand';
+        el('b_address').value = 'Dehradun, Uttarakhand';
+      }
+      renderPreview();
+    }
+
+    function clearCurrentForm() {
+      const prefix = currentMode === 'resume' ? 'r_' : 'b_';
+      document.querySelectorAll(`[id^="${prefix}"]`).forEach(inp => {
+        if (inp.tagName === 'SELECT') inp.selectedIndex = 0;
+        else inp.value = '';
+      });
+      renderPreview();
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      const isRes = mode === 'resume';
+
+      el('tabResume').className = isRes
+        ? 'flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-bold transition bg-indigo-600 text-white shadow-sm'
+        : 'flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900';
+
+      el('tabBiodata').className = !isRes
+        ? 'flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-bold transition bg-amber-600 text-white shadow-sm'
+        : 'flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900';
+
+      el('resumeTemplates').classList.toggle('hidden', !isRes);
+      el('biodataTemplates').classList.toggle('hidden', isRes);
+      el('resumeForm').classList.toggle('hidden', !isRes);
+      el('biodataForm').classList.toggle('hidden', isRes);
+
+      if (!isRes && !el('b_name').value) loadSampleData();
+      else renderPreview();
+    }
+
+    function setTemplate(tpl) {
+      if (currentMode === 'resume') {
+        resumeTpl = tpl;
+        document.querySelectorAll('.tpl-btn-res').forEach(b => {
+          const active = b.dataset.tpl === tpl;
+          b.className = active
+            ? 'tpl-btn-res p-2.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-center'
+            : 'tpl-btn-res p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 text-center';
+        });
+      } else {
+        biodataTpl = tpl;
+        document.querySelectorAll('.tpl-btn-bio').forEach(b => {
+          const active = b.dataset.tpl === tpl;
+          b.className = active
+            ? 'tpl-btn-bio p-2.5 rounded-xl border-2 border-amber-600 bg-amber-50/70 text-center'
+            : 'tpl-btn-bio p-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-amber-300 text-center';
+        });
+      }
+      renderPreview();
+    }
+
+    el('photoInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        photoDataUrl = reader.result;
+        el('photoThumb').innerHTML = `<img src="${photoDataUrl}" class="w-full h-full object-cover" />`;
+        el('photoStatus').textContent = 'Photo Added!';
+        el('removePhotoBtn').classList.remove('hidden');
+        renderPreview();
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    function removePhoto() {
+      photoDataUrl = '';
+      el('photoThumb').innerHTML = '📷';
+      el('photoStatus').textContent = 'Add Passport Photo (Optional)';
+      el('removePhotoBtn').classList.add('hidden');
+      renderPreview();
+    }
+
+    function parsePipeLines(raw) {
+      return (raw || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+        const parts = l.split('|').map(p => p.trim());
+        return { main: parts[0] || '', sub: parts[1] || '', meta: parts[2] || '', desc: parts[3] || '' };
+      });
+    }
+
+    function renderResumeHTML() {
+      const name = esc(el('r_name').value || 'Your Full Name');
+      const role = esc(el('r_role').value || 'Target Job Title');
+      const phone = esc(el('r_phone').value);
+      const email = esc(el('r_email').value);
+      const address = esc(el('r_address').value);
+      const summary = esc(el('r_summary').value);
+      const eduList = parsePipeLines(el('r_education').value);
+      const expList = parsePipeLines(el('r_experience').value);
+      const skills = (el('r_skills').value || '').split(',').map(s => s.trim()).filter(Boolean);
+      const dob = esc(el('r_dob').value);
+      const lang = esc(el('r_lang').value);
+      const father = esc(el('r_father').value);
+      const marital = esc(el('r_marital').value);
+
+      const photoBox = photoDataUrl
+        ? `<img src="${photoDataUrl}" style="width:110px;height:130px;object-fit:cover;border-radius:12px;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,0.12);" />`
+        : '';
+
+      const eduHTML = eduList.map(e => `
+        <div style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;">
+            <strong style="font-size:14px;color:#0f172a;">${esc(e.main)}</strong>
+            <span style="font-size:12px;font-weight:600;color:#475569;white-space:nowrap;">${esc(e.meta)}</span>
+          </div>
+          ${e.sub ? `<div style="font-size:13px;color:#475569;">${esc(e.sub)}</div>` : ''}
+        </div>
+      `).join('');
+
+      const expHTML = expList.map(e => `
+        <div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;">
+            <strong style="font-size:14px;color:#0f172a;">${esc(e.main)}</strong>
+            <span style="font-size:12px;font-weight:600;color:#475569;white-space:nowrap;">${esc(e.meta)}</span>
+          </div>
+          ${e.sub ? `<div style="font-size:13px;font-weight:600;color:#334155;">${esc(e.sub)}</div>` : ''}
+          ${e.desc ? `<div style="font-size:12.5px;color:#475569;margin-top:3px;line-height:1.5;">${esc(e.desc)}</div>` : ''}
+        </div>
+      `).join('');
+
+      const personalRows = [
+        father ? ['Father\'s Name', father] : null,
+        dob ? ['Date of Birth', dob] : null,
+        lang ? ['Languages', lang] : null,
+        marital ? ['Marital Status', marital] : null,
+      ].filter(Boolean);
+
+      if (resumeTpl === 'modern') {
+        const skillsSide = skills.map(s => `<span style="display:inline-block;background:#d1fae5;color:#065f46;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:6px;margin:0 5px 6px 0;">${esc(s)}</span>`).join('');
+        return `
+          <div style="display:flex;min-height:1123px;background:#ffffff;">
+            <aside style="width:265px;background:#ecfdf5;border-right:2px solid #a7f3d0;padding:34px 24px;color:#064e3b;">
+              ${photoDataUrl ? `<div style="text-align:center;margin-bottom:20px;"><img src="${photoDataUrl}" style="width:128px;height:148px;object-fit:cover;border-radius:16px;border:4px solid #ffffff;box-shadow:0 8px 20px rgba(6,95,70,0.16);display:inline-block;" /></div>` : ''}
+              <h3 style="font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#047857;border-bottom:2px solid #a7f3d0;padding-bottom:6px;margin-bottom:12px;">Contact</h3>
+              <div style="font-size:12.5px;line-height:1.7;color:#1e293b;margin-bottom:24px;word-break:break-word;">
+                ${phone ? `<div><b>Phone:</b> ${phone}</div>` : ''}
+                ${email ? `<div><b>Email:</b> ${email}</div>` : ''}
+                ${address ? `<div><b>Address:</b> ${address}</div>` : ''}
+              </div>
+
+              ${skills.length ? `
+                <h3 style="font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#047857;border-bottom:2px solid #a7f3d0;padding-bottom:6px;margin-bottom:12px;">Skills</h3>
+                <div style="margin-bottom:24px;">${skillsSide}</div>
+              ` : ''}
+
+              ${personalRows.length ? `
+                <h3 style="font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#047857;border-bottom:2px solid #a7f3d0;padding-bottom:6px;margin-bottom:12px;">Personal Info</h3>
+                <div style="font-size:12.5px;line-height:1.75;color:#1e293b;">
+                  ${personalRows.map(([k, v]) => `<div><b>${k}:</b> ${v}</div>`).join('')}
+                </div>
+              ` : ''}
+            </aside>
+            <div style="flex:1;padding:38px 36px;">
+              <div style="border-bottom:3px solid #059669;padding-bottom:16px;margin-bottom:24px;">
+                <h1 style="font-size:32px;font-weight:800;color:#0f172a;line-height:1.15;">${name}</h1>
+                <p style="font-size:15px;font-weight:700;color:#059669;margin-top:6px;">${role}</p>
+              </div>
+              ${summary ? `
+                <div style="margin-bottom:24px;">
+                  <h2 style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#059669;margin-bottom:8px;">Career Objective</h2>
+                  <p style="font-size:13px;color:#334155;line-height:1.65;">${summary}</p>
+                </div>
+              ` : ''}
+              ${expHTML ? `
+                <div style="margin-bottom:24px;">
+                  <h2 style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#059669;margin-bottom:10px;">Work Experience</h2>
+                  ${expHTML}
+                </div>
+              ` : ''}
+              ${eduHTML ? `
+                <div style="margin-bottom:24px;">
+                  <h2 style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#059669;margin-bottom:10px;">Education</h2>
+                  ${eduHTML}
+                </div>
+              ` : ''}
+              <div style="margin-top:30px;padding-top:14px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;">
+                I hereby declare that all the details mentioned above are true and correct to the best of my knowledge.
+                <div style="margin-top:26px;display:flex;justify-content:space-between;font-weight:700;color:#0f172a;">
+                  <span>Date: _______________</span>
+                  <span>(${name})</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const isMinimal = resumeTpl === 'minimal';
+      const headerBg = isMinimal ? '#ffffff' : 'linear-gradient(135deg, #312e81 0%, #4f46e5 100%)';
+      const headerText = isMinimal ? '#0f172a' : '#ffffff';
+      const subText = isMinimal ? '#475569' : '#e0e7ff';
+      const accent = isMinimal ? '#0f172a' : '#4f46e5';
+      const chipBg = isMinimal ? '#f1f5f9' : '#eef2ff';
+      const chipColor = isMinimal ? '#0f172a' : '#3730a3';
+
+      return `
+        <div style="min-height:1123px;background:#ffffff;display:flex;flex-direction:column;">
+          <div style="background:${headerBg};color:${headerText};padding:34px 44px;${isMinimal ? 'border-bottom:3px solid #0f172a;' : ''}display:flex;justify-content:space-between;align-items:center;gap:20px;">
+            <div style="flex:1;">
+              <h1 style="font-size:32px;font-weight:800;line-height:1.15;">${name}</h1>
+              <p style="font-size:15px;font-weight:600;color:${subText};margin-top:5px;">${role}</p>
+              <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:12.5px;color:${subText};">
+                ${phone ? `<span>📞 ${phone}</span>` : ''}
+                ${email ? `<span>✉️ ${email}</span>` : ''}
+                ${address ? `<span>📍 ${address}</span>` : ''}
+              </div>
+            </div>
+            ${photoBox}
+          </div>
+
+          <div style="padding:30px 44px;flex:1;">
+            ${summary ? `
+              <div style="margin-bottom:22px;">
+                <h2 style="font-size:13px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:${accent};border-bottom:2px solid #e2e8f0;padding-bottom:5px;margin-bottom:9px;">Career Objective</h2>
+                <p style="font-size:13px;color:#334155;line-height:1.65;">${summary}</p>
+              </div>
+            ` : ''}
+
+            ${eduHTML ? `
+              <div style="margin-bottom:22px;">
+                <h2 style="font-size:13px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:${accent};border-bottom:2px solid #e2e8f0;padding-bottom:5px;margin-bottom:10px;">Academic Qualification</h2>
+                ${eduHTML}
+              </div>
+            ` : ''}
+
+            ${expHTML ? `
+              <div style="margin-bottom:22px;">
+                <h2 style="font-size:13px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:${accent};border-bottom:2px solid #e2e8f0;padding-bottom:5px;margin-bottom:10px;">Work Experience</h2>
+                ${expHTML}
+              </div>
+            ` : ''}
+
+            ${skills.length ? `
+              <div style="margin-bottom:22px;">
+                <h2 style="font-size:13px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:${accent};border-bottom:2px solid #e2e8f0;padding-bottom:5px;margin-bottom:10px;">Key Skills</h2>
+                <div style="display:flex;flex-wrap:wrap;gap:7px;">
+                  ${skills.map(s => `<span style="background:${chipBg};color:${chipColor};font-size:12px;font-weight:700;padding:5px 11px;border-radius:8px;">${esc(s)}</span>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${personalRows.length ? `
+              <div style="margin-bottom:22px;">
+                <h2 style="font-size:13px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:${accent};border-bottom:2px solid #e2e8f0;padding-bottom:5px;margin-bottom:10px;">Personal Details</h2>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;font-size:13px;color:#334155;">
+                  ${personalRows.map(([k, v]) => `<div><strong style="color:#0f172a;">${k}:</strong> ${v}</div>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div style="margin-top:26px;padding-top:14px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;">
+              I hereby declare that the above information is true and correct to the best of my knowledge and belief.
+              <div style="margin-top:28px;display:flex;justify-content:space-between;font-weight:700;color:#0f172a;font-size:13px;">
+                <span>Date: _______________</span>
+                <span>Signature: ${name}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBiodataHTML() {
+      const heading = esc(el('b_heading').value);
+      const name = esc(el('b_name').value || 'Full Name');
+      const personal = [
+        ['Full Name', el('b_name').value],
+        ['Date of Birth', el('b_dob').value],
+        ['Birth Time & Place', el('b_birthplace').value],
+        ['Height', el('b_height').value],
+        ['Religion / Caste', el('b_religion').value],
+        ['Complexion / Details', el('b_complexion').value],
+        ['Education', el('b_edu').value],
+        ['Occupation / Job', el('b_job').value],
+      ].filter(([, v]) => v && v.trim());
+
+      const family = [
+        ['Father\'s Name', el('b_father').value],
+        ['Mother\'s Name', el('b_mother').value],
+        ['Brothers', el('b_brothers').value],
+        ['Sisters', el('b_sisters').value],
+      ].filter(([, v]) => v && v.trim());
+
+      const contact = [
+        ['Contact Number', el('b_phone').value],
+        ['Native Place', el('b_native').value],
+        ['Residence Address', el('b_address').value],
+      ].filter(([, v]) => v && v.trim());
+
+      const themes = {
+        royal: { wrap: 'royal-border', accent: '#92400e', line: '#f59e0b', badgeBg: '#fef3c7', titleCol: '#78350f' },
+        rose:  { wrap: 'rose-border',  accent: '#be123c', line: '#fb7185', badgeBg: '#ffe4e6', titleCol: '#881337' },
+        teal:  { wrap: 'teal-border',  accent: '#0f766e', line: '#2dd4bf', badgeBg: '#ccfbf1', titleCol: '#134e4a' }
+      };
+      const t = themes[biodataTpl] || themes.royal;
+
+      const makeTable = (rows) => rows.map(([k, v]) => `
+        <tr>
+          <td style="width:210px;padding:7px 10px 7px 0;font-weight:700;color:#334155;font-size:13.5px;vertical-align:top;">${esc(k)}</td>
+          <td style="width:18px;padding:7px 4px;font-weight:700;color:${t.accent};vertical-align:top;">:</td>
+          <td style="padding:7px 0;color:#0f172a;font-size:13.5px;line-height:1.45;vertical-align:top;">${esc(v)}</td>
+        </tr>
+      `).join('');
+
+      return `
+        <div class="${t.wrap}" style="min-height:1123px;padding:42px 48px;position:relative;">
+          <div style="text-align:center;margin-bottom:26px;">
+            ${heading ? `<div style="font-size:14px;font-weight:800;letter-spacing:2px;color:${t.accent};margin-bottom:8px;">${heading}</div>` : ''}
+            <h1 class="font-serif-royal" style="font-size:34px;font-weight:700;color:${t.titleCol};line-height:1.15;">${name}</h1>
+            <div style="width:120px;height:3px;background:${t.line};margin:12px auto 0;border-radius:99px;"></div>
+          </div>
+
+          <div style="display:flex;gap:28px;align-items:flex-start;margin-bottom:24px;">
+            <div style="flex:1;">
+              <div style="display:inline-block;background:${t.badgeBg};color:${t.accent};font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:5px 14px;border-radius:8px;margin-bottom:10px;">
+                Personal Details
+              </div>
+              <table style="width:100%;border-collapse:collapse;">
+                ${makeTable(personal)}
+              </table>
+            </div>
+            ${photoDataUrl ? `
+              <div style="width:165px;shrink:0;text-align:center;padding-top:34px;">
+                <img src="${photoDataUrl}" style="width:155px;height:195px;object-fit:cover;border-radius:14px;border:4px solid #ffffff;box-shadow:0 10px 25px rgba(15,23,42,0.16);" />
+              </div>
+            ` : ''}
+          </div>
+
+          ${family.length ? `
+            <div style="margin-bottom:24px;">
+              <div style="display:inline-block;background:${t.badgeBg};color:${t.accent};font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:5px 14px;border-radius:8px;margin-bottom:10px;">
+                Family Background
+              </div>
+              <table style="width:100%;border-collapse:collapse;">
+                ${makeTable(family)}
+              </table>
+            </div>
+          ` : ''}
+
+          ${contact.length ? `
+            <div style="margin-bottom:12px;">
+              <div style="display:inline-block;background:${t.badgeBg};color:${t.accent};font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:5px 14px;border-radius:8px;margin-bottom:10px;">
+                Contact Details
+              </div>
+              <table style="width:100%;border-collapse:collapse;">
+                ${makeTable(contact)}
+              </table>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function fitPreviewScale() {
+      const stage = el('previewStage');
+      const wrap = el('sheetScaleWrap');
+      const sheet = el('a4Sheet');
+      const availW = stage.clientWidth - 32;
+      const scale = Math.min(1, Math.max(0.32, availW / 794));
+      sheet.style.transform = `scale(${scale})`;
+      const actualH = Math.max(1123, sheet.scrollHeight);
+      wrap.style.width = Math.round(794 * scale) + 'px';
+      wrap.style.height = Math.round(actualH * scale) + 'px';
+    }
+
+    function renderPreview() {
+      el('a4Sheet').innerHTML = currentMode === 'resume' ? renderResumeHTML() : renderBiodataHTML();
+      el('previewBadge').textContent = currentMode === 'resume' ? 'A4 Resume • Live' : 'A4 Biodata • Live';
+      requestAnimationFrame(fitPreviewScale);
+    }
+
+    async function downloadPdf() {
+      const btn = el('downloadPdfBtn');
+      const msg = el('downloadMsg');
+      if (!window.html2canvas || !window.jspdf) {
+        alert('PDF library load nahi hui — internet check karke page refresh karein.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Creating PDF...';
+      msg.textContent = 'Generating crisp A4 PDF inside your browser...';
+
+      // Clone sheet offscreen at full 794px scale so mobile & PC both get crisp HD PDF
+      const ghost = document.createElement('div');
+      ghost.style.position = 'fixed';
+      ghost.style.left = '-9999px';
+      ghost.style.top = '0';
+      ghost.style.width = '794px';
+      ghost.style.background = '#ffffff';
+      const clone = el('a4Sheet').cloneNode(true);
+      clone.style.transform = 'none';
+      clone.style.boxShadow = 'none';
+      clone.style.width = '794px';
+      ghost.appendChild(clone);
+      document.body.appendChild(ghost);
+
+      try {
+        const canvas = await html2canvas(clone, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          width: 794,
+          windowWidth: 794
+        });
+
+        const imgData = canvas.toDataURL('image/jpeg', 0.94);
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+        const pdfW = 210;
+        const pdfH = (canvas.height * pdfW) / canvas.width;
+
+        pdf.addImage(imgData, 'JPEG', 0, 0, pdfW, Math.min(297, pdfH), undefined, 'FAST');
+
+        const rawName = (currentMode === 'resume' ? el('r_name').value : el('b_name').value) || 'RebResume';
+        const safeName = rawName.trim().replace(/[^a-z0-9]+/gi, '_');
+        pdf.save(`${safeName}_${currentMode === 'resume' ? 'Resume' : 'Biodata'}.pdf`);
+        msg.textContent = '✅ Downloaded! Zero watermark A4 PDF saved.';
+      } catch (err) {
+        alert('PDF banane mein error: ' + err.message);
+        msg.textContent = 'Tip: Print / HD PDF button se bhi Save as PDF kar sakte ho.';
+      } finally {
+        document.body.removeChild(ghost);
+        btn.disabled = false;
+        btn.textContent = '⬇️ Download PDF';
+      }
+    }
+
+    document.querySelectorAll('input, textarea, select').forEach(node => {
+      if (node.id !== 'photoInput') {
+        node.addEventListener('input', renderPreview);
+        node.addEventListener('change', renderPreview);
+      }
+    });
+
+    window.addEventListener('resize', fitPreviewScale);
+    loadSampleData();
+  </script>
+</body>
+</html>
