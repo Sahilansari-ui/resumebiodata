@@ -8,13 +8,13 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 BASE_URL = "https://sahilansari-ui.github.io/resumebiodata"
 RESIZER_URL = "https://sahilansari-ui.github.io/sarkariphotoresizer/"
 BRAND_NAME = "Reb ToolBox"
-START_DATE = date(2026, 12, 4)
+MAX_POSTS_PER_DAY = 2
 
 # 30 Topics x 9 Hooks = 270 Unique Posts (135 Days Zero-Repeat at 2/day)
 TOPICS = [
@@ -175,7 +175,6 @@ def render_paid_vs_free(badge, headline, spec1, spec2):
         draw.text((55, y), line, fill="#0f172a", font=f_title)
         y += 66
 
-    # Left: Other Apps
     draw.rounded_rectangle([55, 385, 480, 960], radius=26, fill="#fff1f2", outline="#fda4af", width=4)
     draw.rounded_rectangle([85, 415, 405, 475], radius=14, fill="#e11d48")
     draw.text((112, 429), "OTHER APPS", fill="#ffffff", font=f_lbl)
@@ -187,7 +186,6 @@ def render_paid_vs_free(badge, headline, spec1, spec2):
     draw.text((88, 825), "x  Ugly Watermark", fill="#9f1239", font=f_txt)
     draw.text((88, 875), "x  Stores Your Data", fill="#9f1239", font=f_txt)
 
-    # Right: RebResume
     draw.rounded_rectangle([520, 385, 945, 960], radius=26, fill="#ffffff", outline="#4f46e5", width=5)
     draw.rounded_rectangle([550, 415, 895, 475], radius=14, fill="#4f46e5")
     draw.text((585, 429), "REBRESUME FREE", fill="#ffffff", font=f_lbl)
@@ -300,12 +298,32 @@ def build_post():
     os.makedirs("pins", exist_ok=True)
     ist_now = datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)
     today = ist_now.date()
+    today_str = today.isoformat()
 
-    # Matches 12:15 PM and 6:15 PM IST schedule (2x daily)
-    slot = 0 if ist_now.hour < 15 else 1
+    old = {}
+    if os.path.exists("last_post.json"):
+        try:
+            with open("last_post.json", "r", encoding="utf-8") as f:
+                old = json.load(f)
+        except Exception:
+            old = {}
 
-    day_num = max(0, (today - START_DATE).days)
-    seq = (day_num * 2 + slot) % (len(TOPICS) * len(HOOKS))
+    prev_seq = int(old.get("seq", -1))
+    prev_date = str(old.get("post_date", ""))
+    posts_today = int(old.get("posts_today", 0)) if prev_date == today_str else 0
+
+    # Daily Max-2 Spam Shield
+    if posts_today >= MAX_POSTS_PER_DAY:
+        old["skip_publish"] = True
+        with open("last_post.json", "w", encoding="utf-8") as f:
+            json.dump(old, f, ensure_ascii=False, indent=2)
+        print(f"Daily limit ({MAX_POSTS_PER_DAY}) already reached for {today_str}. Skipping to prevent spam.")
+        return
+
+    # Always move to the next unique topic + hook (never repeats same image)
+    total_combos = len(TOPICS) * len(HOOKS)
+    seq = (prev_seq + 1) % total_combos
+    new_posts_today = posts_today + 1
 
     slug, topic_name, badge, spec1, spec2 = TOPICS[seq % len(TOPICS)]
     hook_title_tmpl, hook_desc_tmpl = HOOKS[(seq // len(TOPICS)) % len(HOOKS)]
@@ -314,7 +332,7 @@ def build_post():
     hook_desc = hook_desc_tmpl.format(topic=topic_name)
 
     d_str = today.strftime("%Y%m%d")
-    filename = f"auto_{d_str}_{slot + 1}.jpg"
+    filename = f"auto_{d_str}_s{seq}.jpg"
     out_path = os.path.join("pins", filename)
 
     style_idx = seq % 4
@@ -347,7 +365,7 @@ def build_post():
                     pass
 
     page_url = f"{BASE_URL}/pages/{slug}.html"
-    pin_link = f"{page_url}?utm_source=pinterest&utm_medium=auto&post={d_str}_{slot + 1}"
+    pin_link = f"{page_url}?utm_source=pinterest&utm_medium=auto&post={d_str}_s{seq}"
     img_url = f"{BASE_URL}/pins/{filename}"
 
     opener = TG_OPENERS[seq % len(TG_OPENERS)]
@@ -370,6 +388,9 @@ def build_post():
     meta = {
         "site": "resumebiodata",
         "seq": seq,
+        "post_date": today_str,
+        "posts_today": new_posts_today,
+        "skip_publish": False,
         "generated_at": ist_now.isoformat(),
         "title": headline[:100],
         "description": pin_desc[:500],
@@ -383,7 +404,7 @@ def build_post():
     with open("last_post.json", "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
 
-    print(f"Built RebResume post #{seq + 1} (style {style_idx}): {out_path}")
+    print(f"Built unique RebResume post #{seq + 1} (today {new_posts_today}/{MAX_POSTS_PER_DAY}, style {style_idx}): {out_path}")
 
 def send_telegram_photo(token, chat_id, meta):
     boundary = "----RebResumeBoundary12345"
@@ -472,6 +493,10 @@ def send_make_webhook(webhook_url, meta):
 def publish_post():
     with open("last_post.json", "r", encoding="utf-8") as f:
         meta = json.load(f)
+
+    if meta.get("skip_publish"):
+        print("Publish skipped cleanly (daily limit reached).")
+        return
 
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
