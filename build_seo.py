@@ -176,6 +176,7 @@ def main():
       100% Client-Side Browser Tool: Your personal info &amp; photos never leave your device and are never saved on any server. Marriage Biodata is a personal matrimonial introduction sheet only &mdash; not a government marriage certificate.
     </footer>
   </div>
+  <script src="https://sahilansari-ui.github.io/share-widget.js" defer></script>
 </body>
 </html>
 """
